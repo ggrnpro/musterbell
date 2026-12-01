@@ -1,0 +1,31 @@
+name: Bug report
+description: Report a search, whisper, or interface problem in Musterbell.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Musterbell, WoW Forever (including build), and ForeverLFG.
+      placeholder: Musterbell 2.0.1, WoW Forever 1.60.1.71139, ForeverLFG 0.9.44
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include your role, selected dungeon, search language, and what you clicked.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Relevant log or Lua error
+      description: Use /rparty log for recent activity. Remove character names and private chat before posting.

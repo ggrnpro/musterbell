@@ -1,0 +1,54 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lua5.1
+
+      - name: Check Lua syntax
+        run: |
+          for file in RogueParty/*.lua tests/*.lua; do
+            luac5.1 -p "$file"
+          done
+
+      - name: Run Lua tests
+        run: |
+          for file in tests/*.lua; do
+            lua5.1 "$file"
+          done
+
+      - name: Build and verify the install ZIP
+        run: |
+          archive_path=$(python3 tools/package.py)
+          python3 - "$archive_path" <<'PY'
+          from pathlib import Path
+          import sys
+          from zipfile import ZipFile
+
+          addon = Path("RogueParty")
+          toc = addon / "RogueParty.toc"
+          lines = toc.read_text(encoding="utf-8").splitlines()
+          sources = [toc, addon / "Musterbell.tga"]
+          sources.extend(addon / line.strip() for line in lines if line.strip() and not line.startswith("#"))
+
+          expected = sorted(source.as_posix() for source in sources)
+          with ZipFile(sys.argv[1]) as archive:
+              actual = sorted(archive.namelist())
+              assert actual == expected, f"Expected ZIP entries {expected}, found {actual}"
+              for entry in expected:
+                  assert archive.read(entry) == Path(entry).read_bytes(), f"Mismatched ZIP entry: {entry}"
+          PY

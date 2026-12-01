@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Musterbell · CurseForge release</title>
+<style>
+:root{color-scheme:light;background:#f5f4ee;color:#1b302e;font:17px/1.55 system-ui,sans-serif}
+body{max-width:760px;margin:0 auto;padding:clamp(18px,5vw,64px)}header{display:flex;align-items:center;gap:22px;border-bottom:3px solid #28534c;padding-bottom:24px}
+h1{font-size:clamp(2.5rem,7vw,4.5rem);line-height:1;letter-spacing:-.05em;margin:0 0 8px}
+h2{font-size:1.35rem;margin:28px 0 6px}h3{font-size:1.05rem;margin:22px 0 4px}
+p{margin:8px 0 14px}code{font-size:.92em;background:#e7ebe3;padding:.08em .25em;border-radius:3px}
+header img{width:85px;border-radius:9px}a{color:#22584b}section{border-bottom:1px solid #bac5b9;padding-bottom:20px}
+footer{font-size:.88rem;color:#475d53}li{margin-bottom:5px}
+</style></head>
+<body><header><img src="Musterbell.png" alt=""><div><h1>Musterbell</h1>World of Warcraft: Forever · 2.0.1</div></header>
+<main>
+<section><h2>Summary</h2>
+<p>Find five-player dungeon groups with room for your role and send leaders a short introduction from your character.</p>
+<h2>Project description</h2>
+<p>Musterbell adds a search button and a contact log to ForeverLFG. Pick your dungeons and start a search. As DPS, you’ll contact groups with a tank and healer first. Searching as a tank puts groups with a healer first. Healers look for a tank. Among equally suitable groups, the ones closest to a full party come first.</p>
+<p>Choose your role in <code>/rparty settings</code>. Your class comes from your character. Choose a talent tree if you want to answer questions about your spec. You can ask for a group without another player of your class, prefer a group without a druid, and choose which details to put in whispers.</p>
+<p>While a search is running, Musterbell sends introductions to eligible leaders one at a time and answers familiar questions in your whispers. It can give your level and current zone from the client. Claims about your damage, dungeon experience or consumables are separate choices. Other questions appear in the log for you to answer.</p>
+<p>When a contacted leader invites you, Musterbell checks the listing and offered role again before accepting. Joining a group ends the search. You can change dungeons during an active search. Musterbell uses updates from the game as they arrive and offers a refresh after ten seconds. New server searches require a click. The interface and whispers support English and Russian. You can set their languages independently.</p>
+<p>Install <a href="https://www.curseforge.com/wow/addons/foreverlfg">ForeverLFG: Groups &amp; Quests</a> and Musterbell in your Forever client. Try <code>/rparty test What spec are you?</code> to preview a reply locally, or <code>/rparty test</code> for the full set of examples.</p></section>
+<section lang="ru"><h2>Описание для русскоязычных игроков</h2>
+<p>Musterbell ищет группы в выбранные подземелья на пять игроков. Укажи роль в <code>/rparty settings</code>, выбери подземелье в ForeverLFG и нажми «Искать пати». Если играешь за ДД, аддон сначала напишет группе с танком и хилом. Для танка в приоритете группы с хилом, для хила — с танком.</p>
+<p>Класс берётся из игры. Специализацию и сведения о расходке, уроне и знании тактик ты указываешь сам. Первые сообщения и ответы можно закрепить на английском, оставив интерфейс русским. Пока идёт поиск, аддон ведёт переписку с выбранными лидерами и принимает приглашение после повторной проверки состава и роли.</p>
+<p>Команда <code>/rparty test Какой спек?</code> показывает ответ в твоём чате. Команда <code>/rparty log</code> выводит последние действия. Для обновления со старой версии сохраняются папка <code>RogueParty</code> и команда <code>/rparty</code>.</p></section>
+<section><h2>Changelog · 2.0.0</h2><ul>
+<li>Expanded the original rogue search to all nine Forever classes, the three dungeon roles and optional talent-tree replies.</li>
+<li>Added per-character settings for role, group composition, introductions and automatic replies.</li>
+<li>Added independent English and Russian language settings for the interface and whispers.</li>
+<li>Added the Musterbell name and icon. Existing RogueParty users keep their command and contact history.</li>
+</ul></section>
+<section><h2>Changelog · 2.0.1</h2><ul>
+<li>Changing dungeons during a search keeps the search running and clears actions for the previous selection.</li>
+<li>Shows Refresh list after ten seconds and reads listing updates from the client as they arrive.</li>
+<li>Promotes a solo tank when searching as DPS, after groups that already have a tank and healer.</li>
+</ul></section>
+<section lang="ru"><h2>Для автора проекта</h2>
+<p><a href="Musterbell-2.0.1.zip" download>Архив аддона</a> · <a href="Musterbell.png" download>Иконка 400 × 400</a> · <a href="https://authors.curseforge.com/#/projects/create/choose-game">Создать проект на CurseForge</a></p>
+<ol><li>Название проекта — Musterbell. Игра — World of Warcraft. Для файла укажи WoW Forever, версию 1.60.1.</li>
+<li>Скопируй английские Summary и Project description в соответствующие поля. Русский текст можно добавить ниже английского. Загрузи PNG как аватар проекта.</li>
+<li>Укажи лицензию от своего имени. Загрузи ZIP, добавь Changelog и выбери тип файла. Для первого публичного тестирования подойдёт Beta.</li>
+<li>В Related Projects укажи <strong>ForeverLFG: Groups &amp; Quests</strong> (ID 1717562) как <strong>Required Dependency</strong>. У него отдельный установочный пакет.</li></ol>
+<p>Для следующей сборки обнови версию в <code>RogueParty.toc</code> и запусти <code>python tools/package.py</code> в каталоге проекта.</p></section>
+</main><footer><p>Правила площадки и игры · <a href="https://support.curseforge.com/support/solutions/articles/9000197241-creating-and-submitting-a-project">Подача проекта</a> · <a href="https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies">Модерация CurseForge</a> · <a href="https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642">Правила Blizzard для аддонов</a></p></footer></body></html>
