@@ -10,7 +10,7 @@ local preferences = {
     { "noDuplicate", "Require a group without another player of my class",
         "Искать группы без игроков моего класса" },
     { "preferNoDruid", "Prefer groups without druids", "Предпочитать группы без друидов" },
-    { "prepared", "I bring my own flask and food", "У меня с собой настой и еда" },
+    { "prepared", "I bring my own food", "У меня с собой еда" },
     { "experienced", "I know the dungeon tactics", "Я знаю тактику подземелья" },
     { "goodDamage", "Mention strong damage when playing DPS", "Упоминать хороший урон в роли ДД" },
 }
@@ -98,7 +98,7 @@ local function CreateSettings()
 
     AddChoices("role", "Role", "Роль", roleOptions, 73, 3, 126)
     AddChoices("spec", "Specialization", "Специализация", specOptions, 126, 2, 199)
-    AddChoices("language", "Message language", "Язык сообщений", languageOptions, 209 + specOffset, 3, 126)
+    AddChoices("language", "Language for other replies", "Язык остальных ответов", languageOptions, 209 + specOffset, 3, 126)
     AddChoices("uiLanguage", "Interface language", "Язык интерфейса", languageOptions, 262 + specOffset, 3, 126)
 
     for i, option in ipairs(preferences) do

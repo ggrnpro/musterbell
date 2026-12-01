@@ -15,7 +15,7 @@
 
 <h3>Find a party</h3>
 <ol>
-  <li>Run <code>/rparty settings</code> and choose your role. Musterbell reads your class from the game. You can set your talent tree and choose what to share in whispers. The interface and whispers can use English or Russian independently.</li>
+  <li>Run <code>/rparty settings</code> and choose your role. Musterbell reads your class from the game. You can set your talent tree and choose whether to mention food, tactics, and DPS. Introductions and requests for an invite are always in English. Choose English or Russian independently for the interface and other automated replies.</li>
   <li>Choose your dungeons in ForeverLFG and click <strong>Find party</strong>. The search follows changes to the selected dungeons and reads fresh listings as the game delivers them. After ten seconds it offers <strong>Refresh list</strong>. Click it to request fresh results from the server.</li>
   <li>Musterbell sends introductions to eligible leaders one at a time through WoW whispers. It can answer common questions and shows unfamiliar ones in the search log. If WoW requires a click to send a whisper, use the button with the leader’s name. Musterbell rechecks the listing and role before accepting an invitation from a contacted leader. Joining a party ends the search.</li>
 </ol>
@@ -43,7 +43,7 @@
 
 <h3 lang="ru">Поиск группы</h3>
 <ol lang="ru">
-  <li>Укажи роль в <code>/rparty settings</code>. Класс определяется по персонажу. В настройках можно выбрать ветку талантов и сведения, которые аддон сообщит в личке. Языки интерфейса и переписки настраиваются отдельно.</li>
+  <li>Укажи роль в <code>/rparty settings</code>. Класс определяется по персонажу. В настройках можно выбрать ветку талантов и указать, стоит ли упоминать еду, тактику и урон. Первые сообщения и просьбы об инвайте всегда на английском. Язык интерфейса и остальных автоответов настраивается отдельно.</li>
   <li>Выбери подземелья в ForeverLFG и нажми <strong>Искать пати</strong>. Поиск продолжится при смене подземелья и учтёт свежие объявления по мере их поступления. Через десять секунд появится кнопка <strong>Обновить список</strong>. Нажми её, чтобы запросить новую выдачу с сервера.</li>
   <li>Аддон по очереди пишет лидерам подходящих групп в личку WoW, отвечает на знакомые вопросы и выводит остальные в журнал. Если для отправки нужен щелчок, нажми кнопку с именем лидера. Перед принятием приглашения от лидера, которому уже написали, аддон повторно проверяет объявление и роль. Вступление в группу завершает поиск.</li>
 </ol>

@@ -1,9 +1,9 @@
 local _, ns = ...
 
 local roles = {
-    TANK = { en = "tank", ru = "танк", enAnswer = "I play tank.", ruAnswer = "Я танк." },
-    HEALER = { en = "healer", ru = "хил", enAnswer = "I play healer.", ruAnswer = "Я хил." },
-    DAMAGER = { en = "DPS", ru = "ДД", enAnswer = "I play DPS.", ruAnswer = "Я ДД." },
+    TANK = { en = "tank", enAnswer = "I play tank.", ruAnswer = "Я танк." },
+    HEALER = { en = "healer", enAnswer = "I play healer.", ruAnswer = "Я хил." },
+    DAMAGER = { en = "DPS", enAnswer = "I play DPS.", ruAnswer = "Я ДД." },
 }
 
 local classAliases = {}
@@ -97,11 +97,11 @@ local prompts = {
         flag = "experienced",
     },
     {
-        id = "consumes",
-        ru = { "расходка", "расходка есть", "есть расходка", "фулл расходка", "с расходкой", "какая расходка", "что по расходке", "фласка есть", "еда есть", "фласка и еда", "фласка и еда есть", "своя химия", "химия есть" },
-        en = { "consumes", "got consumes", "have consumes", "do you have consumes", "full consumes", "what consumes", "flask", "got a flask", "flask and food", "got flask and food", "bringing consumes" },
-        ruAnswer = "Фласка + еда.",
-        enAnswer = "Flask + food.",
+        id = "food",
+        ru = { "еда", "еда есть", "есть еда", "еда с собой", "взял еду", "взяла еду" },
+        en = { "food", "got food", "have food", "do you have food", "bringing food", "bringing your own food" },
+        ruAnswer = "Еда с собой.",
+        enAnswer = "I've got food.",
         flag = "prepared",
     },
     {
@@ -162,10 +162,12 @@ local manualPhrases = {
     "линк", "линкани", "линкни", "уровень", "лвл", "откуда", "ты где", "где ты", "суммон", "призвать", "кинь инв", "кинь инвайт",
     "готов", "готова", "хил", "танк", "бафы", "баффы", "бафами", "баффами", "ворлдбафы", "баф", "бафф", "сколько дпс", "сколько урона",
     "какой дпс", "какой урон", "есть опыт тут", "бывал", "проходил",
+    "расходка", "расходкой", "расходке", "химия", "фласка", "фласки", "фласку", "флаской", "настой", "настои", "настоем",
     "ру", "по русски", "ты русский",
     "gs", "gear", "gearscore", "ilvl", "item level", "spec", "specialization", "build", "talents", "achieve", "achiev", "achievement",
     "link", "armory", "level", "lvl", "where are you", "where you at", "summon", "can you come", "how soon", "inv me", "invite me",
     "ready", "heal", "tank", "dps", "buff", "buffs", "buffed", "worldbuffs", "how much damage", "run it before", "russian", "ru",
+    "flask", "flasks", "consumes", "consumables",
 }
 
 local autoReplyPrefixes = {
@@ -267,46 +269,37 @@ local function prefersRussian(profile, candidate, replyRussian)
 end
 
 local pitches = {
-    group = {
-        ru = { "%s. Есть место?", "Возьмёте? %s.", "Ещё есть слот? %s." },
-        en = { "%s. Got room?", "%s LFG. Still a spot?", "Need one more? %s." },
-    },
-    solo = {
-        ru = { "Собираешь пати? %s.", "%s. Возьмёшь в группу?", "Ещё собираешь? %s." },
-        en = { "Starting a group? %s.", "%s. Room in your group?", "Still putting a group together? %s." },
-    },
+    group = { "%s. Got room?", "%s LFG. Still a spot?", "Need one more? %s." },
+    solo = { "Starting a group? %s.", "%s. Room in your group?", "Still putting a group together? %s." },
 }
-ns.PitchCount = #pitches.group.ru
+ns.PitchCount = #pitches.group
 
 function ns.Pitch(candidate, index)
     local profile = ns.GetProfile()
-    local russian = prefersRussian(profile, candidate)
-    local language = russian and "ru" or "en"
-    local variants = pitches[candidate.solo and "solo" or "group"][language]
+    local variants = pitches[candidate.solo and "solo" or "group"]
     index = variants[index] and index or 1
-    local class = ns.ClassName(profile.class, language) or (russian and "Игрок" or "Player")
-    if russian and profile.class == "ROGUE" then class = "Рога" end
+    local class = ns.ClassName(profile.class, "en") or "Player"
     local role = roles[profile.role]
-    local identity = role and class .. (russian and "-" or " ") .. role[language] or class
+    local identity = role and class .. " " .. role.en or class
     local pitch
     if index == 1 and not candidate.solo and profile.role == "DAMAGER" and profile.goodDamage then
-        pitch = class .. (russian and ", хороший ДПС" or ", good DPS")
+        pitch = class .. ", good DPS"
         if profile.experienced then
-            pitch = pitch .. (russian and ", тактику знаю" or ", know the fights")
+            pitch = pitch .. ", know the fights"
         end
         pitch = pitch .. "."
     else
         pitch = variants[index]:format(identity)
         if profile.experienced and (not profile.prepared or index ~= 2) then
-            pitch = pitch .. (russian and " Тактику знаю." or " Know the fights.")
+            pitch = pitch .. " Know the fights."
         end
     end
     if profile.prepared and (not profile.experienced or index ~= 1) then
-        pitch = pitch .. (russian and " Фласка + еда." or " Flask + food.")
+        pitch = pitch .. " Bringing food."
     end
-    if candidate.multipleActivities then
+    if candidate.multipleActivities and GetLocale():sub(1, 2) == "en" then
         local dungeon = candidate.dungeon
-        if readable(dungeon) and type(dungeon) == "string" and dungeon ~= "" then
+        if readable(dungeon) and type(dungeon) == "string" and dungeon:find("%S") and not dungeon:find("[^ -~]") then
             local named = dungeon .. " — " .. pitch
             if #named <= 255 then return named end
         end
@@ -355,9 +348,7 @@ function ns.Reply(message, candidate)
             return nil, "declined"
         end
         if candidate.solo and equalsAny(prompt, agreements) then
-            local russian = prefersRussian(profile, candidate, hasCyrillic(prompt))
-            local reply = russian and "Кинь инвайт, пожалуйста!" or "Could you send an invite?"
-            return reply, "answer", "invitePlease"
+            return "Could you send an invite?", "answer", "invitePlease"
         end
         if equalsAny(prompt, invitations) then
             return nil, "invite"

@@ -2,7 +2,7 @@
 ## Title: Musterbell
 ## Notes: Find dungeon groups with room for your role and whisper leaders through ForeverLFG.
 ## Notes-ruRU: Поиск групп с местом для вашей роли и переписка с лидерами через ForeverLFG.
-## Version: 2.0.1
+## Version: 2.0.2
 ## IconTexture: Interface\AddOns\RogueParty\Musterbell
 ## Dependencies: ForeverLFG
 ## SavedVariablesPerCharacter: RoguePartyRecent, RoguePartyProfile

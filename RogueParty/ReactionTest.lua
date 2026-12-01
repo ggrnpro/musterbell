@@ -28,6 +28,8 @@ local examples = {
     { "Какие бафы?", groupRU },
     { "Расходка есть?", groupRU },
     { "Got consumes?", groupEN },
+    { "Еда есть?", groupRU },
+    { "Got food?", groupEN },
     { "What level are you?", groupEN },
     { "Где ты сейчас?", groupRU },
     { "Тактику знаешь?", groupRU },
@@ -73,12 +75,13 @@ end
 local function ShowProfile(chat)
     local profile = ns.GetProfile()
     local language = profile.language == "auto" and ns.T("automatic", "автоматический") or profile.language:upper()
-    local prepared = profile.prepared and ns.T("flask and food confirmed", "фласка и еда подтверждены")
-        or ns.T("flask and food unset", "фласка и еда не подтверждены")
+    local prepared = profile.prepared and ns.T("food confirmed", "еда подтверждена")
+        or ns.T("food unset", "еда не подтверждена")
     local experience = profile.experienced and ns.T("experience confirmed", "опыт подтверждён")
         or ns.T("experience unset", "опыт не подтверждён")
     local spec = ns.SpecName(profile.class, profile.spec, ns.T("en", "ru")) or ns.T("spec unset", "спек не выбран")
-    chat(ns.T("Local preview · message language %s · %s · %s · %s", "Локальный просмотр · язык сообщений %s · %s · %s · %s",
+    chat(ns.T("Local preview · invitations in English · other replies %s · %s · %s · %s",
+        "Локальный просмотр · просьбы об инвайте на английском · остальные ответы %s · %s · %s · %s",
         language, prepared, experience, spec))
 end
 

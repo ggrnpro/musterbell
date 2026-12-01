@@ -3,7 +3,7 @@ local now, inGroup, locked, hideBrowse = 100, false, false, false
 local frames, sent, listings, deferred = {}, {}, {}, {}
 local accepted, searchCalls, ticker, rejectChat = 0, 0, nil, false
 local namespace = {}
-local playerClass, expectedRole = "ROGUE", "DAMAGER"
+local playerClass, expectedRole, locale = "ROGUE", "DAMAGER", "enUS"
 
 function CreateFrame()
     local f = {events = {}}
@@ -34,7 +34,7 @@ function InCombatLockdown() return locked end
 function GetUnitName() return "Rogue-Home" end
 function GetNormalizedRealmName() return "Home" end
 function UnitClass() return playerClass, playerClass end
-function GetLocale() return "enUS" end
+function GetLocale() return locale end
 function GetRealZoneText() return "Westfall" end
 function UnitLevel() return 21 end
 function AcceptGroup(tank, healer, dps)
@@ -81,7 +81,8 @@ C_LFGList = {
     Search = function() searchCalls = searchCalls + 1 end,
     GetAvailableLanguageSearchFilter = function() return {"enUS", "ruRU"} end,
     GetActivityInfoTable = function(id)
-        return {categoryID = 2, useDungeonRoleExpectations = true, maxNumPlayers = 5, fullName = "Deadmines " .. id}
+        local name = locale == "ruRU" and "Мёртвые копи " or "Deadmines "
+        return {categoryID = 2, useDungeonRoleExpectations = true, maxNumPlayers = 5, fullName = name .. id}
     end,
     GetSearchResultInfo = function(id) return listings[id] end,
     GetSearchResultMemberCounts = function(id) return listings[id].counts end,
@@ -172,20 +173,23 @@ for _, language in ipairs({"ru", "en"}) do
         local variants = {}
         for i = 1, namespace.PitchCount do
             local pitch = namespace.Pitch({language = language, solo = solo}, i)
+            assert(pitch == namespace.Pitch({language = "en", solo = solo}, i))
             assert(not variants[pitch] and #pitch <= 100 and not pitch:find("RU", 1, true))
             variants[pitch] = true
         end
     end
 end
-assert(namespace.Reply("Got consumes?", englishGroup) == "Flask + food.")
-assert(namespace.Reply("Расходка есть?", {}) == "Фласка + еда.")
+assert(namespace.Reply("Got food?", englishGroup) == "I've got food.")
+assert(namespace.Reply("Еда есть?", {}) == "Еда с собой.")
 assert(searchCalls == 1)
 fire("CHAT_MSG_WHISPER", "Got consumes?", "Ready group-Home")
+advance(1); assert(#sent == 5)
+fire("CHAT_MSG_WHISPER", "Got food?", "Ready group-Home")
 advance(1); checkLast("Ready group")
 local count = #sent
-assert(sent[count].text == "Flask + food.")
-fire("CHAT_MSG_WHISPER", "Got consumes?", "Ready group-Home")
-fire("CHAT_MSG_WHISPER", "Got consumes?", "Stranger")
+assert(sent[count].text == "I've got food.")
+fire("CHAT_MSG_WHISPER", "Got food?", "Ready group-Home")
+fire("CHAT_MSG_WHISPER", "Got food?", "Stranger")
 advance(3); assert(#sent == count)
 fire("PARTY_INVITE_REQUEST", "Stranger", false, false, true, true)
 assert(accepted == 0)
@@ -344,3 +348,26 @@ for _, case in ipairs({{"PRIEST","HEALER",tank,heal},{"WARRIOR","TANK",heal,tank
     assert(namespace.SetOption("language", "en") and not namespace.running)
 end
 print("Tank and healer search, matching, role-specific invites and profile changes passed.")
+
+reset()
+locale, selected[2] = "ruRU", 45
+loadCharacter("ROGUE", nil)
+assert(namespace.SetOption("language", "ru"))
+assert(namespace.SetOption("prepared", true))
+listing("Russian group", tank, heal)
+listing("Russian solo tank", tank)
+start()
+checkLast("Russian group")
+assert(sent[1].text == "Rogue DPS. Got room? Bringing food.")
+advance(7)
+checkLast("Russian solo tank")
+assert(sent[2].text == "Starting a group? Rogue DPS. Bringing food.")
+fire("CHAT_MSG_WHISPER", "Да, давай!", "Russian solo tank")
+advance(1)
+checkLast("Russian solo tank")
+assert(sent[3].text == "Could you send an invite?")
+fire("CHAT_MSG_WHISPER", "Got food?", "Russian group")
+advance(1)
+checkLast("Russian group")
+assert(sent[4].text == "Еда с собой.")
+print("English introductions and invite requests under Russian settings passed.")

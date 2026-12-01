@@ -120,7 +120,7 @@ assert(ns.GetProfile().spec == "none")
 for _, option in ipairs({
     {"Require a group without another player of my class", "noDuplicate"},
     {"Prefer groups without druids", "preferNoDruid"},
-    {"I bring my own flask and food", "prepared"},
+    {"I bring my own food", "prepared"},
     {"I know the dungeon tactics", "experienced"},
     {"Mention strong damage when playing DPS", "goodDamage"},
 }) do

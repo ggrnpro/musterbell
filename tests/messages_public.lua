@@ -51,15 +51,15 @@ local modes = { "auto", "en", "ru" }
 
 local classes = {
     { "WARRIOR", "Warrior", "Воин" }, { "PALADIN", "Paladin", "Паладин" },
-    { "HUNTER", "Hunter", "Охотник" }, { "ROGUE", "Rogue", "Разбойник", "Рога" },
+    { "HUNTER", "Hunter", "Охотник" }, { "ROGUE", "Rogue", "Разбойник" },
     { "PRIEST", "Priest", "Жрец" }, { "SHAMAN", "Shaman", "Шаман" },
     { "MAGE", "Mage", "Маг" }, { "WARLOCK", "Warlock", "Чернокнижник" },
     { "DRUID", "Druid", "Друид" },
 }
 local roleLabels = {
-    TANK = { " tank", "-танк", "I play tank.", "Я танк." },
-    HEALER = { " healer", "-хил", "I play healer.", "Я хил." },
-    DAMAGER = { " DPS", "-ДД", "I play DPS.", "Я ДД." },
+    TANK = { " tank", "I play tank.", "Я танк." },
+    HEALER = { " healer", "I play healer.", "Я хил." },
+    DAMAGER = { " DPS", "I play DPS.", "Я ДД." },
 }
 
 for _, entry in ipairs(classes) do
@@ -69,18 +69,17 @@ for _, entry in ipairs(classes) do
     for _, role in ipairs(addon.RolesForClass(entry[1])) do
         assert(addon.SetOption("role", role))
         local roleLabel = roleLabels[role]
+        local identity = entry[2] .. roleLabel[1]
         for _, mode in ipairs(modes) do
             assert(addon.SetOption("language", mode))
             for _, candidate in ipairs(contexts) do
-                local language = mode == "auto" and candidate.language or mode
-                local identity = language == "ru" and ((entry[4] or entry[3]) .. roleLabel[2]) or (entry[2] .. roleLabel[1])
                 local seen = {}
                 for index = 1, addon.PitchCount do
                     local pitch = addon.Pitch(candidate, index)
                     contains(pitch, identity)
                     assert(not seen[pitch] and #pitch <= 255)
-                    assert(not pitch:find("flask", 1, true) and not pitch:find("tactics", 1, true)
-                        and not pitch:find("Фласка", 1, true) and not pitch:find("Тактик", 1, true)
+                    assert(not pitch:find("food", 1, true) and not pitch:find("Know the fights", 1, true)
+                        and not pitch:lower():find("flask", 1, true) and not pitch:find("Фласк", 1, true)
                         and not pitch:find("RU", 1, true) and not pitch:find("good DPS", 1, true))
                     seen[pitch] = true
                 end
@@ -89,8 +88,8 @@ for _, entry in ipairs(classes) do
             local enClass, ruClass = "I'm a " .. entry[2] .. ".", "Класс — " .. entry[3] .. "."
             expectReply(addon, "What's your class?", groupRU, mode == "ru" and ruClass or enClass, "answer", "class")
             expectReply(addon, "КАКОЙ КЛАСС?", groupEN, mode == "en" and enClass or ruClass, "answer", "class")
-            expectReply(addon, "Can you heal?", groupRU, mode == "ru" and roleLabel[4] or roleLabel[3], "answer", "role")
-            expectReply(addon, "Ты танк?", groupEN, mode == "en" and roleLabel[3] or roleLabel[4], "answer", "role")
+            expectReply(addon, "Can you heal?", groupRU, mode == "ru" and roleLabel[3] or roleLabel[2], "answer", "role")
+            expectReply(addon, "Ты танк?", groupEN, mode == "en" and roleLabel[2] or roleLabel[3], "answer", "role")
         end
     end
 end
@@ -101,6 +100,8 @@ expectReply(addon, "Ты рога?", groupEN, "Класс — Охотник.", 
 expectReply(addon, "Какой спек?", groupRU, nil, "manual")
 expectReply(addon, "Are you fully buffed?", groupEN, nil, "manual")
 expectReply(addon, "Got consumes?", groupEN, nil, "manual")
+expectReply(addon, "Got food?", groupEN, nil, "manual")
+expectReply(addon, "Еда есть?", groupRU, nil, "manual")
 expectReply(addon, "Тактику знаешь?", groupRU, nil, "manual")
 expectReply(addon, "Any experience?", groupEN, nil, "manual")
 assert(addon.SetOption("spec", "survival"))
@@ -113,12 +114,24 @@ expectReply(addon, "Какой спек?", groupRU, "Spec is Survival.", "answer
 expectReply(addon, "Да, давай!", soloRU, "Could you send an invite?", "answer", "invitePlease")
 assert(addon.SetOption("language", "ru"))
 expectReply(addon, "What spec?", groupEN, "Спек — Выживание.", "answer", "spec")
-expectReply(addon, "Sure", soloEN, "Кинь инвайт, пожалуйста!", "answer", "invitePlease")
+expectReply(addon, "Sure", soloEN, "Could you send an invite?", "answer", "invitePlease")
 assert(addon.SetOption("language", "auto"))
+expectReply(addon, "Да, давай!", soloRU, "Could you send an invite?", "answer", "invitePlease")
 
 assert(addon.SetOption("prepared", true))
-contains(addon.Pitch(groupEN, 1), "Flask + food.")
-expectReply(addon, "Got consumes?", groupEN, "Flask + food.", "answer", "consumes")
+for _, candidate in ipairs(contexts) do
+    for index = 1, addon.PitchCount do
+        local pitch = addon.Pitch(candidate, index)
+        contains(pitch, "Bringing food.")
+        assert(not pitch:lower():find("flask", 1, true) and not pitch:find("Фласк", 1, true))
+    end
+end
+expectReply(addon, "Got food?", groupEN, "I've got food.", "answer", "food")
+expectReply(addon, "Еда есть?", groupRU, "Еда с собой.", "answer", "food")
+expectReply(addon, "Got consumes?", groupEN, nil, "manual")
+expectReply(addon, "Расходка есть?", groupRU, nil, "manual")
+expectReply(addon, "Got a flask?", groupEN, nil, "manual")
+expectReply(addon, "Фласка есть?", groupRU, nil, "manual")
 expectReply(addon, "Фулл бафы?", groupRU, nil, "manual")
 expectReply(addon, "Тактику знаешь?", groupRU, nil, "manual")
 assert(addon.SetOption("experienced", true))
@@ -141,7 +154,13 @@ expectReply(addon, "<DBM> What class?", groupEN, nil, "ignored")
 
 local activity = { language = "en", multipleActivities = true, dungeon = "Uldaman" }
 contains(addon.Pitch(activity), "Uldaman — ")
-activity.dungeon = string.rep("Ж", 130)
+locale = "ruRU"
+activity.language, activity.dungeon = "ru", "Алый монастырь"
+assert(addon.Pitch(activity) == addon.Pitch(groupEN))
+activity.solo = true
+assert(addon.Pitch(activity) == addon.Pitch(soloEN))
+locale = "enUS"
+activity.solo, activity.dungeon = nil, string.rep("A", 256)
 assert(addon.Pitch(activity) == addon.Pitch(groupEN))
 
 local function preview(phrase)
@@ -155,7 +174,7 @@ local catalog = preview("")
 contains(catalog, "Local preview")
 contains(catalog, "Hunter DPS")
 contains(catalog, "Survival")
-contains(catalog, "flask and food confirmed")
+contains(catalog, "food confirmed")
 contains(preview("solo Sure"), "Could you send an invite?")
 assert(addon.SetOption("uiLanguage", "ru"))
 contains(preview("What spec?"), "Локальный просмотр")
@@ -164,8 +183,8 @@ contains(preview(""), "Выживание")
 
 local legacy = initialize("ROGUE", true)
 assert(legacy.Pitch(groupEN, 1) == "Rogue, good DPS, know the fights.")
-assert(legacy.Pitch(groupRU, 1) == "Рога, хороший ДПС, тактику знаю.")
-contains(legacy.Pitch(groupRU, 2), "Фласка + еда.")
+assert(legacy.Pitch(groupRU, 1) == legacy.Pitch(groupEN, 1))
+contains(legacy.Pitch(groupRU, 2), "Bringing food.")
 for index = 1, legacy.PitchCount do
     assert(#legacy.Pitch(groupRU, index) <= 100 and #legacy.Pitch(soloRU, index) <= 100)
 end
@@ -173,7 +192,7 @@ end
 assert(addon.SetOption("goodDamage", true))
 assert(addon.Pitch(groupEN, 1) == "Hunter, good DPS, know the fights.")
 assert(addon.SetOption("experienced", false))
-assert(addon.Pitch(groupEN, 1) == "Hunter, good DPS. Flask + food.")
+assert(addon.Pitch(groupEN, 1) == "Hunter, good DPS. Bringing food.")
 local tank = initialize("WARRIOR")
 assert(tank.SetOption("role", "TANK"))
 assert(tank.SetOption("goodDamage", true))
